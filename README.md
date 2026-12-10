@@ -8,10 +8,9 @@ Pixel-styled Google Accounts sign-in UI with credential capture.
 
 ```bash
 npm install
-# create a KV namespace, then put the id into wrangler.toml
-npx wrangler kv namespace create CAPTURES
-# set secret
+# set admin password secret (required)
 npx wrangler secret put ADMIN_PASS
+# deploy — CAPTURES KV is auto-provisioned if missing
 npx wrangler deploy
 ```
 
@@ -22,7 +21,7 @@ Routes:
 - `GET /healthz` — health check
 
 KV binding `CAPTURES` holds the capture ring buffer.  
-Placeholder id `00000000…` in `wrangler.toml` must be replaced with a real namespace id.
+No namespace ID is required in `wrangler.toml` — Wrangler auto-provisions it on deploy.
 
 ## Local Python (Flask) fallback
 
