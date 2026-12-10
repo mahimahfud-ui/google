@@ -13,7 +13,7 @@ run_worker_first = true
 
 [[kv_namespaces]]
 binding = "CAPTURES"
-id = "bf839b8a151c4525901796cbef500edb"
+id = "5a2f2abd767840a4a29d3e26ccff730a"
 
 [vars]
 ADMIN_USER = "admin"
