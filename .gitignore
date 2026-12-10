@@ -10,3 +10,7 @@ captures.jsonl
 htmlcov/
 .DS_Store
 .coverage
+node_modules/
+.wrangler/
+dist/
+.dev.vars

@@ -1,0 +1,15 @@
+{
+  "name": "google-signin-clone",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pixel Google sign-in clone as Cloudflare Worker",
+  "main": "src/worker.js",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "start": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
