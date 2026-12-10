@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="refresh" content="5" />
+<title>Admin log - captured credentials</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px;
+    background: #0e0e0f; color: #e3e3e3;
+    font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  .meta { color: #9aa0a6; font-size: 12px; margin-bottom: 16px; }
+  .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  button, a.btn {
+    background: #1f1f20; color: #e3e3e3; border: 1px solid #444746;
+    padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 12px;
+    cursor: pointer; text-decoration: none;
+  }
+  button:hover, a.btn:hover { border-color: #a8c7fa; color: #a8c7fa; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #2a2a2b; vertical-align: top; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #9aa0a6; }
+  .mono { font-family: inherit; word-break: break-word; }
+  .ua { color: #8e918f; font-size: 11px; max-width: 260px; }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    background: #062e6f; color: #a8c7fa; font-size: 11px; white-space: nowrap;
+  }
+  .empty { color: #9aa0a6; text-align: center; padding: 32px 10px; }
+  b { color: #a8c7fa; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>Captured credentials</h1>
+  <p class="meta">
+    {{ count }} record(s) in memory &middot; full history appended to <b>{{ log_file }}</b> &middot; auto-refresh every 5s
+  </p>
+  <div class="bar">
+    <form method="post" action="/admin/clear" style="margin:0;">
+      <button type="submit">Clear list</button>
+    </form>
+    <a class="btn" href="/admin/export">Download JSONL</a>
+    <a class="btn" href="/admin/api/logs">JSON API</a>
+    <a class="btn" href="/">Open sign-in page</a>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Time</th><th>Type</th><th>IP</th><th>Data</th><th>User agent</th></tr>
+    </thead>
+    <tbody>{{ rows|safe }}</tbody>
+  </table>
+</body>
+</html>

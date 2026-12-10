@@ -6,6 +6,7 @@ import logging
 import threading
 from collections import deque
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from flask import Flask, current_app, has_request_context, request
@@ -18,6 +19,14 @@ def init_capture(app: Flask) -> None:
     """Attach a per-app capture deque so tests do not leak state."""
     app.extensions["captures"] = deque(maxlen=400)
     app.extensions["captures_lock"] = _lock
+    # Ensure parent dirs exist for log/capture files (best-effort).
+    for key in ("CAPTURE_FILE", "LOG_FILE"):
+        path = app.config.get(key)
+        if path is not None:
+            try:
+                Path(path).parent.mkdir(parents=True, exist_ok=True)
+            except OSError:
+                pass
 
 
 def _captures() -> deque:

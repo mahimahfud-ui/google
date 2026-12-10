@@ -39,7 +39,8 @@ def test_api_ok_and_jsonl(client, app, path, body, kind):
     r = client.post(path, json=body)
     assert r.status_code == 200
     assert r.get_json() == {"ok": True}
-    lines = [json.loads(x) for x in Path(app.config["CAPTURE_FILE"]).read_text().splitlines() if x.strip()]
+    text = Path(app.config["CAPTURE_FILE"]).read_text()
+    lines = [json.loads(x) for x in text.splitlines() if x.strip()]
     assert lines[-1]["kind"] == kind
 
 
