@@ -126,18 +126,19 @@ function unauthorized() {
 }
 
 function escapeHtml(s) {
+  const amp = String.fromCharCode(38);
   return String(s)
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, """);
+    .replace(/&/g, amp + "amp;")
+    .replace(/</g, amp + "lt;")
+    .replace(/>/g, amp + "gt;")
+    .replace(/"/g, amp + "quot;");
 }
 
 function renderAdmin(records) {
   let rows;
   if (!records.length) {
     rows =
-      "<tr><td colspan='5' class='empty'>No captures yet — open the sign-in page and submit something.</td></tr>";
+      "<tr><td colspan='5' class='empty'>No captures yet - open the sign-in page and submit something.</td></tr>";
   } else {
     rows = records
       .map((r) => {
@@ -146,80 +147,80 @@ function renderAdmin(records) {
             .filter(([, v]) => v != null && v !== "")
             .map(
               ([k, v]) =>
-                `<b>${escapeHtml(k)}</b>: ${escapeHtml(String(v))}`
+                "<b>" + escapeHtml(k) + "</b>: " + escapeHtml(String(v))
             )
-            .join("<br>") || "<i>–</i>";
+            .join("<br>") || "<i>-</i>";
         return (
           "<tr>" +
-          `<td class='mono'>${escapeHtml(r.time)}</td>` +
-          `<td><span class='badge'>${escapeHtml(r.kind)}</span></td>` +
-          `<td class='mono'>${escapeHtml(r.ip)}</td>` +
-          `<td class='mono'>${details}</td>` +
-          `<td class='mono ua'>${escapeHtml(r.ua || "-")}</td>` +
+          "<td class='mono'>" + escapeHtml(r.time) + "</td>" +
+          "<td><span class='badge'>" + escapeHtml(r.kind) + "</span></td>" +
+          "<td class='mono'>" + escapeHtml(r.ip) + "</td>" +
+          "<td class='mono'>" + details + "</td>" +
+          "<td class='mono ua'>" + escapeHtml(r.ua || "-") + "</td>" +
           "</tr>"
         );
       })
       .join("");
   }
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="refresh" content="5" />
-<title>Admin log - captured credentials</title>
-<style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 24px;
-    background: #0e0e0f; color: #e3e3e3;
-    font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
-  .meta { color: #9aa0a6; font-size: 12px; margin-bottom: 16px; }
-  .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
-  button, a.btn {
-    background: #1f1f20; color: #e3e3e3; border: 1px solid #444746;
-    padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 12px;
-    cursor: pointer; text-decoration: none;
-  }
-  button:hover, a.btn:hover { border-color: #a8c7fa; color: #a8c7fa; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #2a2a2b; vertical-align: top; }
-  th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #9aa0a6; }
-  .mono { font-family: inherit; word-break: break-word; }
-  .ua { color: #8e918f; font-size: 11px; max-width: 260px; }
-  .badge {
-    display: inline-block; padding: 1px 8px; border-radius: 999px;
-    background: #062e6f; color: #a8c7fa; font-size: 11px; white-space: nowrap;
-  }
-  .empty { color: #9aa0a6; text-align: center; padding: 32px 10px; }
-  b { color: #a8c7fa; font-weight: 600; }
-</style>
-</head>
-<body>
-  <h1>Captured credentials</h1>
-  <p class="meta">
-    ${records.length} record(s) in KV &middot; auto-refresh every 5s
-  </p>
-  <div class="bar">
-    <form method="post" action="/admin/clear" style="margin:0;">
-      <button type="submit">Clear list</button>
-    </form>
-    <a class="btn" href="/admin/export">Download JSONL</a>
-    <a class="btn" href="/admin/api/logs">JSON API</a>
-    <a class="btn" href="/">Open sign-in page</a>
-  </div>
-  <table>
-    <thead>
-      <tr><th>Time</th><th>Type</th><th>IP</th><th>Data</th><th>User agent</th></tr>
-    </thead>
-    <tbody>${rows}</tbody>
-  </table>
-</body>
-</html>`;
+  return "<!DOCTYPE html>\n" +
+"<html lang=\"en\">\n" +
+"<head>\n" +
+"<meta charset=\"utf-8\" />\n" +
+"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n" +
+"<meta http-equiv=\"refresh\" content=\"5\" />\n" +
+"<title>Admin log - captured credentials</title>\n" +
+"<style>\n" +
+"  :root { color-scheme: dark; }\n" +
+"  * { box-sizing: border-box; }\n" +
+"  body {\n" +
+"    margin: 0; padding: 24px;\n" +
+"    background: #0e0e0f; color: #e3e3e3;\n" +
+"    font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n" +
+"  }\n" +
+"  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }\n" +
+"  .meta { color: #9aa0a6; font-size: 12px; margin-bottom: 16px; }\n" +
+"  .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }\n" +
+"  button, a.btn {\n" +
+"    background: #1f1f20; color: #e3e3e3; border: 1px solid #444746;\n" +
+"    padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 12px;\n" +
+"    cursor: pointer; text-decoration: none;\n" +
+"  }\n" +
+"  button:hover, a.btn:hover { border-color: #a8c7fa; color: #a8c7fa; }\n" +
+"  table { width: 100%; border-collapse: collapse; }\n" +
+"  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #2a2a2b; vertical-align: top; }\n" +
+"  th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #9aa0a6; }\n" +
+"  .mono { font-family: inherit; word-break: break-word; }\n" +
+"  .ua { color: #8e918f; font-size: 11px; max-width: 260px; }\n" +
+"  .badge {\n" +
+"    display: inline-block; padding: 1px 8px; border-radius: 999px;\n" +
+"    background: #062e6f; color: #a8c7fa; font-size: 11px; white-space: nowrap;\n" +
+"  }\n" +
+"  .empty { color: #9aa0a6; text-align: center; padding: 32px 10px; }\n" +
+"  b { color: #a8c7fa; font-weight: 600; }\n" +
+"</style>\n" +
+"</head>\n" +
+"<body>\n" +
+"  <h1>Captured credentials</h1>\n" +
+"  <p class=\"meta\">\n" +
+"    " + records.length + " record(s) in KV &middot; auto-refresh every 5s\n" +
+"  </p>\n" +
+"  <div class=\"bar\">\n" +
+"    <form method=\"post\" action=\"/admin/clear\" style=\"margin:0;\">\n" +
+"      <button type=\"submit\">Clear list</button>\n" +
+"    </form>\n" +
+"    <a class=\"btn\" href=\"/admin/export\">Download JSONL</a>\n" +
+"    <a class=\"btn\" href=\"/admin/api/logs\">JSON API</a>\n" +
+"    <a class=\"btn\" href=\"/\">Open sign-in page</a>\n" +
+"  </div>\n" +
+"  <table>\n" +
+"    <thead>\n" +
+"      <tr><th>Time</th><th>Type</th><th>IP</th><th>Data</th><th>User agent</th></tr>\n" +
+"    </thead>\n" +
+"    <tbody>" + rows + "</tbody>\n" +
+"  </table>\n" +
+"</body>\n" +
+"</html>";
 }
 
 const API_MAP = {
