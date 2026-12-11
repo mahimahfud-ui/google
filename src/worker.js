@@ -4,13 +4,18 @@
  *
  * Assets are fetched through a redirect-safe helper: with
  * html_handling=auto-trailing-slash the assets layer answers /index.html with a
- * 307 to /. Passing that 307 straight to the browser loops forever while
- * run_worker_first is on, so redirects are followed internally here instead.
+ * 307 to /. Handing that 307 to the browser loops forever while
+ * run_worker_first is on, so asset redirects are resolved internally instead.
+ *
+ * Captures are stored one KV key per record (prefix "cap:") so concurrent
+ * submits cannot clobber each other via read-modify-write.
  */
 
-const CAPTURE_KEY = "captures";
+const PREFIX = "cap:";
+const LEGACY_KEY = "captures";
 const MAX_CAPTURES = 400;
 const MAX_ASSET_HOPS = 3;
+const LIST_LIMIT = 1000;
 
 function corsHeaders(origin) {
   return {
@@ -65,19 +70,73 @@ async function parsePayload(request) {
   return out;
 }
 
-async function loadCaptures(env) {
-  const raw = await env.CAPTURES.get(CAPTURE_KEY);
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+/** Sortable, newest-first key: inverted timestamp + random suffix. */
+function recordKey() {
+  const inverted = String(9999999999999 - Date.now()).padStart(13, "0");
+  return PREFIX + inverted + ":" + crypto.randomUUID().slice(0, 8);
 }
 
-async function saveCaptures(env, records) {
-  await env.CAPTURES.put(CAPTURE_KEY, JSON.stringify(records.slice(0, MAX_CAPTURES)));
+async function loadCaptures(env, limit = MAX_CAPTURES) {
+  const page = await env.CAPTURES.list({ prefix: PREFIX, limit });
+  const keys = page.keys.map((k) => k.name);
+  if (!keys.length) return [];
+  const map = await env.CAPTURES.get(keys);
+  const out = [];
+  for (const key of keys) {
+    const raw = map.get(key);
+    if (!raw) continue;
+    try {
+      out.push(JSON.parse(raw));
+    } catch {
+      /* skip corrupt record */
+    }
+  }
+  return out;
+}
+
+async function trimCaptures(env) {
+  let cursor;
+  let seen = 0;
+  do {
+    const page = await env.CAPTURES.list({ prefix: PREFIX, limit: LIST_LIMIT, cursor });
+    const doomed = [];
+    for (const key of page.keys) {
+      seen += 1;
+      if (seen > MAX_CAPTURES) doomed.push(key.name);
+    }
+    if (doomed.length) await env.CAPTURES.delete(doomed);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+}
+
+async function clearCaptures(env) {
+  let cursor;
+  do {
+    const page = await env.CAPTURES.list({ prefix: PREFIX, limit: LIST_LIMIT, cursor });
+    const keys = page.keys.map((k) => k.name);
+    if (keys.length) await env.CAPTURES.delete(keys);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  await env.CAPTURES.delete(LEGACY_KEY);
+}
+
+/** One-time move of the old single-key array into per-record keys. */
+async function migrateLegacy(env) {
+  const raw = await env.CAPTURES.get(LEGACY_KEY);
+  if (!raw) return;
+  let records = [];
+  try {
+    records = JSON.parse(raw);
+  } catch {
+    records = [];
+  }
+  if (Array.isArray(records)) {
+    for (const record of records.slice(0, MAX_CAPTURES)) {
+      await env.CAPTURES.put(recordKey(), JSON.stringify(record));
+    }
+  }
+  await env.CAPTURES.delete(LEGACY_KEY);
+  await trimCaptures(env);
 }
 
 async function capture(env, request, kind, data) {
@@ -88,9 +147,8 @@ async function capture(env, request, kind, data) {
     ua: (request.headers.get("User-Agent") || "").slice(0, 300),
     data: Object.fromEntries(Object.entries(data).filter(([, v]) => v !== "")),
   };
-  const list = await loadCaptures(env);
-  list.unshift(record);
-  await saveCaptures(env, list);
+  await env.CAPTURES.put(recordKey(), JSON.stringify(record));
+  await trimCaptures(env);
   return record;
 }
 
@@ -104,6 +162,7 @@ function timingSafeEqual(a, b) {
   return out === 0;
 }
 
+/** true = authorised, false = bad credentials, "missing-secret" = unset. */
 function checkAuth(request, env) {
   const expectPass = env.ADMIN_PASS || "";
   if (!expectPass) return "missing-secret";
@@ -116,8 +175,7 @@ function checkAuth(request, env) {
     const user = decoded.slice(0, idx);
     const pass = decoded.slice(idx + 1);
     const expectUser = env.ADMIN_USER || "admin";
-    const ok = timingSafeEqual(user, expectUser) && timingSafeEqual(pass, expectPass);
-    return ok ? true : false;
+    return timingSafeEqual(user, expectUser) && timingSafeEqual(pass, expectPass);
   } catch {
     return false;
   }
@@ -263,9 +321,13 @@ const API_MAP = {
 /** Fetch a static asset, resolving asset-layer redirects internally. */
 async function fetchAsset(env, request, targetUrl) {
   const method = request.method === "HEAD" ? "HEAD" : "GET";
-  const go = (u) =>
+  const go = (target) =>
     env.ASSETS.fetch(
-      new Request(u.toString(), { method, headers: request.headers, redirect: "manual" })
+      new Request(target.toString(), {
+        method,
+        headers: request.headers,
+        redirect: "manual",
+      })
     );
 
   let current = targetUrl;
@@ -303,8 +365,9 @@ export default {
     }
 
     if (request.method === "POST" && API_MAP[path]) {
-      const d = await parsePayload(request);
-      const { kind, data } = API_MAP[path](d);
+      const payload = await parsePayload(request);
+      const { kind, data } = API_MAP[path](payload);
+      await migrateLegacy(env);
       await capture(env, request, kind, data);
       return json({ ok: true }, 200, cors);
     }
@@ -314,6 +377,7 @@ export default {
       if (auth !== true) return unauthorized(auth);
 
       if (path === "/admin" && request.method === "GET") {
+        await migrateLegacy(env);
         const records = await loadCaptures(env);
         return new Response(renderAdmin(records), {
           status: 200,
@@ -326,7 +390,7 @@ export default {
       }
 
       if (path === "/admin/clear" && request.method === "POST") {
-        await saveCaptures(env, []);
+        await clearCaptures(env);
         return Response.redirect(new URL("/admin", url).toString(), 302);
       }
 
@@ -355,7 +419,7 @@ export default {
     if (env.ASSETS) {
       let asset = await fetchAsset(env, request, url);
 
-      // /index.html can be the only entry point depending on html_handling.
+      // Fallback for configs where "/" is not mapped to index.html.
       if (asset.status === 404 && (path === "/" || path === "")) {
         asset = await fetchAsset(env, request, new URL("/index.html", url));
       }
