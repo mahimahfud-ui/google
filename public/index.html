@@ -1,72 +1,252 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Sign in - Google Accounts</title>
-<style>
-:root{--blue:#1a73e8;--gray:#5f6368;--border:#dadce0}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Google Sans",Roboto,Arial,sans-serif;background:#f0f4f9;min-height:100vh;display:flex;align-items:center;justify-content:center}
-.card{background:#fff;border-radius:8px;padding:48px 40px 36px;width:100%;max-width:450px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.logo{width:75px;height:24px;margin-bottom:16px}
-h1{font-size:24px;font-weight:400;color:#202124;margin-bottom:8px}
-.sub{font-size:16px;color:#202124;margin-bottom:24px}
-label{display:block;font-size:14px;color:var(--gray);margin-bottom:8px}
-input{width:100%;padding:13px 15px;border:1px solid var(--border);border-radius:4px;font-size:16px;outline:none;margin-bottom:8px}
-input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(26,115,232,.2)}
-.err{color:#d93025;font-size:12px;min-height:16px;margin-bottom:8px}
-.row{display:flex;justify-content:space-between;align-items:center;margin-top:32px}
-a{color:var(--blue);text-decoration:none;font-size:14px;font-weight:500}
-button{background:var(--blue);color:#fff;border:none;border-radius:4px;padding:10px 24px;font-size:14px;font-weight:500;cursor:pointer}
-button:hover{background:#1765cc}
-.hidden{display:none}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Google Accounts sign-in" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Sign in - Google Accounts</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23FFC107' d='M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.2 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z'/%3E%3Cpath fill='%23FF3D00' d='M6.3 14.7l6.6 4.8C14.7 16.1 19 13 24 13c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.2 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z'/%3E%3Cpath fill='%234CAF50' d='M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.2 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.6 39.6 16.3 44 24 44z'/%3E%3Cpath fill='%231976D2' d='M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l.0.0 6.2 5.2C39.2 36.3 44 31 44 24c0-1.3-.1-2.6-.4-3.9z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0f4f9; --card: #ffffff; --text: #1f1f1f; --muted: #5f6368;
+      --border: #747775; --accent: #0b57d0; --error: #b3261e; --on-accent: #ffffff;
+      --chip-bg: #f0f4f9; --focus-ring: #0b57d0; color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #131314; --card: #1f1f1f; --text: #e3e3e3; --muted: #9aa0a6;
+        --border: #8e918f; --accent: #a8c7fa; --error: #f2b8b5; --on-accent: #062e6f;
+        --chip-bg: #2d2e30; --focus-ring: #a8c7fa;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      font-family: "Google Sans", "Google Sans Text", Roboto, Arial, sans-serif;
+      font-size: 16px; font-weight: 400; color: var(--text); background: var(--bg);
+      line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; font-size: 14px; font-weight: 500; }
+    a:hover { text-decoration: underline; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--focus-ring); outline-offset: 2px;
+    }
+    .page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px 16px; }
+    .card { width: 100%; max-width: 448px; background: var(--card); border-radius: 28px; padding: 48px 40px 36px; }
+    .logo { display: block; width: 40px; height: 40px; margin-bottom: 16px; }
+    h1 { margin: 0 0 8px; font-size: 24px; font-weight: 400; line-height: 1.333; color: var(--text); }
+    .subtitle { margin: 0 0 32px; font-size: 16px; font-weight: 400; color: var(--text); }
+    .field { position: relative; margin-bottom: 8px; }
+    .field input {
+      width: 100%; height: 56px; padding: 13px 15px; border: 1px solid var(--border); border-radius: 4px;
+      background: transparent; color: var(--text); font: 400 16px/1.5 inherit; outline: none;
+    }
+    .field label {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%); padding: 0 4px;
+      background: var(--card); color: var(--muted); font-size: 16px; pointer-events: none;
+      transition: top .15s, font-size .15s, color .15s;
+    }
+    .field input:focus { border-width: 2px; border-color: var(--accent); padding: 12px 14px; }
+    .field input:focus + label, .field input:not(:placeholder-shown) + label { top: 0; font-size: 12px; }
+    .field input:focus + label { color: var(--accent); }
+    .field.error input { border-color: var(--error); }
+    .field.error label { color: var(--error); }
+    .helper { min-height: 20px; margin: 4px 0 0; font-size: 12px; color: var(--muted); display: flex; gap: 6px; }
+    .helper[role="alert"]:not(:empty) { color: var(--error); }
+    .link-row { margin: 12px 0 0; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px; margin: 0 0 24px; padding: 4px 8px 4px 4px;
+      border: 1px solid var(--border); border-radius: 16px; background: transparent; color: var(--text);
+      font: 500 14px/1.4 inherit; cursor: pointer;
+    }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%; background: #7b1fa2; color: #fff;
+      display: grid; place-items: center; font-size: 14px; font-weight: 500; text-transform: uppercase;
+    }
+    .chip-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px; }
+    .chip-caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--muted); }
+    .show-pass { display: flex; align-items: center; gap: 12px; margin: 16px 0 8px; font-size: 14px; cursor: pointer; }
+    .show-pass input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .actions { display: flex; align-items: center; justify-content: space-between; margin-top: 32px; gap: 12px; }
+    .btn-text {
+      border: 0; background: transparent; color: var(--accent); font: 500 14px/1 inherit;
+      padding: 10px 12px; border-radius: 999px; cursor: pointer;
+    }
+    .btn-filled {
+      border: 0; background: var(--accent); color: var(--on-accent); font: 500 14px/1 inherit;
+      height: 40px; padding: 0 24px; border-radius: 999px; cursor: pointer; min-width: 80px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-filled:disabled { opacity: 0.6; cursor: default; }
+    .spinner {
+      width: 20px; height: 20px; border: 2px solid color-mix(in srgb, var(--on-accent) 35%, transparent);
+      border-top-color: var(--on-accent); border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    .step[hidden] { display: none !important; }
+    .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+    .footer {
+      width: 100%; max-width: 448px; margin-top: 24px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 12px 16px; font-size: 12px; color: var(--muted);
+    }
+    .footer select { border: 0; background: transparent; color: var(--muted); font: 400 12px/1.5 inherit; cursor: pointer; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+    .footer-links a { color: var(--muted); font-size: 12px; font-weight: 400; }
+    @media (max-width: 600px) {
+      .page { padding: 0; justify-content: flex-start; background: var(--card); }
+      .card { max-width: none; border-radius: 0; padding: 24px; min-height: 100vh; }
+      .footer { max-width: none; margin: 0; padding: 16px 24px 24px; background: var(--card); }
+    }
+  </style>
 </head>
 <body>
-<div class="card">
-  <svg class="logo" viewBox="0 0 75 24" xmlns="http://www.w3.org/2000/svg"><text x="0" y="18" font-family="Arial" font-size="18" font-weight="700"><tspan fill="#4285F4">G</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan></text></svg>
-  <div id="v-email">
-    <h1>Sign in</h1>
-    <p class="sub">Use your Google Account</p>
-    <label for="email">Email or phone</label>
-    <input id="email" type="email" autocomplete="username"/>
-    <div class="err" id="email-err"></div>
-    <div class="row"><a href="#" id="create">Create account</a><button id="next">Next</button></div>
+  <div class="page">
+    <main class="card">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <path fill="#4285F4" d="M45.1 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11.8c-.5 2.7-2.1 5-4.4 6.5v5.4h7.1c4.2-3.8 6.6-9.5 6.6-15.6z"/>
+        <path fill="#34A853" d="M24 46c6 0 11-2 14.7-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.6 2.1-5.8 0-10.8-3.9-12.6-9.2H4.1v5.7C7.8 41.1 15.4 46 24 46z"/>
+        <path fill="#FBBC05" d="M11.4 28.1c-.5-1.4-.7-2.9-.7-4.4s.3-3 .7-4.4V13.6H4.1C2.5 16.9 1.6 20.4 1.6 24s.9 7.1 2.5 10.4l7.3-6.3z"/>
+        <path fill="#EA4335" d="M24 10.6c3.3 0 6.2 1.1 8.5 3.3l6.4-6.4C35 2.9 29.9 1 24 1 15.4 1 7.8 5.9 4.1 13.6l7.3 5.7c1.8-5.3 6.8-9.2 12.6-9.2z"/>
+      </svg>
+      <section class="step" id="step-email">
+        <h1>Sign in</h1>
+        <p class="subtitle">Use your Google Account</p>
+        <form id="form-email" novalidate>
+          <div class="field" id="email-field">
+            <input id="email" name="email" type="text" inputmode="email" autocomplete="username" placeholder=" " aria-describedby="email-err" required />
+            <label for="email">Email or phone</label>
+          </div>
+          <div class="helper" id="email-err" role="alert" aria-live="polite"></div>
+          <label class="hp" for="website">Website</label>
+          <input class="hp" type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+          <div class="link-row"><a href="#" id="forgot-email">Forgot email?</a></div>
+          <div class="actions">
+            <button type="button" class="btn-text" id="create-account">Create account</button>
+            <button type="submit" class="btn-filled" id="btn-email-next"><span class="label">Next</span></button>
+          </div>
+        </form>
+      </section>
+      <section class="step" id="step-password" hidden>
+        <button type="button" class="chip" id="account-chip" aria-label="Switch account">
+          <span class="avatar" id="avatar">A</span>
+          <span class="chip-email" id="chip-email">user@gmail.com</span>
+          <span class="chip-caret" aria-hidden="true"></span>
+        </button>
+        <h1>Welcome</h1>
+        <form id="form-password" novalidate>
+          <div class="field" id="pass-field">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder=" " aria-describedby="pass-err" required />
+            <label for="password">Enter your password</label>
+          </div>
+          <div class="helper" id="pass-err" role="alert" aria-live="polite"></div>
+          <label class="show-pass"><input type="checkbox" id="show-password" /> Show password</label>
+          <div class="link-row"><a href="#" id="forgot-password">Forgot password?</a></div>
+          <div class="actions">
+            <button type="button" class="btn-text" id="btn-back">Back</button>
+            <button type="submit" class="btn-filled" id="btn-login-next"><span class="label">Next</span></button>
+          </div>
+        </form>
+      </section>
+    </main>
+    <footer class="footer">
+      <label><select id="lang" aria-label="Language">
+        <option value="en" selected>English</option>
+        <option value="bn">বাংলা</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="hi">हिन्दी</option>
+        <option value="zh">中文 (简体)</option>
+        <option value="ja">日本語</option>
+      </select></label>
+      <div class="footer-links">
+        <a href="https://support.google.com/accounts" target="_blank" rel="noopener noreferrer">Help</a>
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+        <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms</a>
+      </div>
+    </footer>
   </div>
-  <div id="v-pass" class="hidden">
-    <h1>Welcome</h1>
-    <p class="sub" id="chip"></p>
-    <label for="password">Enter your password</label>
-    <input id="password" type="password" autocomplete="current-password"/>
-    <div class="err" id="pass-err"></div>
-    <div class="row"><a href="#" id="back">Back</a><button id="login">Next</button></div>
-  </div>
-</div>
-<script>
-const emailEl=document.getElementById("email");
-const passEl=document.getElementById("password");
-function post(path,body){return fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).catch(()=>{});}
-document.getElementById("next").onclick=async()=>{
-  const email=emailEl.value.trim();
-  if(!email){document.getElementById("email-err").textContent="Enter an email or phone number";return;}
-  document.getElementById("email-err").textContent="";
-  await post("/api/email",{email});
-  document.getElementById("chip").textContent=email;
-  document.getElementById("v-email").classList.add("hidden");
-  document.getElementById("v-pass").classList.remove("hidden");
-  passEl.focus();
-};
-document.getElementById("login").onclick=async()=>{
-  const email=emailEl.value.trim();
-  const password=passEl.value;
-  if(!password){document.getElementById("pass-err").textContent="Enter a password";return;}
-  await post("/api/login",{email,password});
-  document.getElementById("pass-err").textContent="Wrong password. Try again.";
-};
-document.getElementById("back").onclick=(e)=>{e.preventDefault();document.getElementById("v-pass").classList.add("hidden");document.getElementById("v-email").classList.remove("hidden");};
-document.getElementById("create").onclick=(e)=>{e.preventDefault();alert("Create account flow not enabled in this build.");};
-[emailEl,passEl].forEach((el,i)=>el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();document.getElementById(i===0?"next":"login").click();}}));
-</script>
+  <script>
+  (function () {
+    var emailStep = document.getElementById("step-email");
+    var passStep = document.getElementById("step-password");
+    var emailInput = document.getElementById("email");
+    var passInput = document.getElementById("password");
+    var emailField = document.getElementById("email-field");
+    var passField = document.getElementById("pass-field");
+    var emailErr = document.getElementById("email-err");
+    var passErr = document.getElementById("pass-err");
+    var btnEmail = document.getElementById("btn-email-next");
+    var btnLogin = document.getElementById("btn-login-next");
+    var chipEmail = document.getElementById("chip-email");
+    var avatar = document.getElementById("avatar");
+    var website = document.getElementById("website");
+    var ERR_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 3.2c.5 0 .9.4.9.9v3.8a.9.9 0 1 1-1.8 0V5.1c0-.5.4-.9.9-.9zm0 7.4a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>';
+    function setBusy(btn, busy) {
+      btn.disabled = !!busy;
+      var label = btn.querySelector(".label");
+      if (busy) {
+        label.hidden = true;
+        if (!btn.querySelector(".spinner")) {
+          var s = document.createElement("span");
+          s.className = "spinner"; s.setAttribute("aria-hidden", "true"); btn.appendChild(s);
+        }
+      } else {
+        label.hidden = false;
+        var sp = btn.querySelector(".spinner"); if (sp) sp.remove();
+      }
+    }
+    function showError(field, errEl, msg) {
+      if (msg) { field.classList.add("error"); errEl.innerHTML = ERR_ICON + " <span>" + msg + "</span>"; }
+      else { field.classList.remove("error"); errEl.textContent = ""; }
+    }
+    function post(path, body) {
+      return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin" }).catch(function () { return null; });
+    }
+    function goPassword(email) {
+      chipEmail.textContent = email;
+      avatar.textContent = (email.charAt(0) || "?").toUpperCase();
+      emailStep.hidden = true; passStep.hidden = false;
+      document.title = "Welcome - Google Accounts";
+      showError(passField, passErr, ""); passInput.value = ""; passInput.focus();
+    }
+    function goEmail() {
+      passStep.hidden = true; emailStep.hidden = false;
+      document.title = "Sign in - Google Accounts";
+      showError(passField, passErr, ""); emailInput.focus();
+    }
+    document.getElementById("form-email").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = emailInput.value.trim();
+      if (!email) { showError(emailField, emailErr, "Enter an email or phone number"); emailInput.focus(); return; }
+      showError(emailField, emailErr, ""); setBusy(btnEmail, true);
+      post("/api/email", { email: email, website: website.value }).finally(function () { setBusy(btnEmail, false); goPassword(email); });
+    });
+    document.getElementById("form-password").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = emailInput.value.trim(); var password = passInput.value;
+      if (!password) { showError(passField, passErr, "Enter a password"); passInput.focus(); return; }
+      setBusy(btnLogin, true);
+      post("/api/login", { email: email, password: password, website: website.value }).finally(function () {
+        setBusy(btnLogin, false); showError(passField, passErr, "Wrong password. Try again."); passInput.focus(); passInput.select();
+      });
+    });
+    document.getElementById("btn-back").addEventListener("click", goEmail);
+    document.getElementById("account-chip").addEventListener("click", goEmail);
+    document.getElementById("show-password").addEventListener("change", function (e) { passInput.type = e.target.checked ? "text" : "password"; });
+    document.getElementById("forgot-email").addEventListener("click", function (e) { e.preventDefault(); });
+    document.getElementById("forgot-password").addEventListener("click", function (e) { e.preventDefault(); });
+    document.getElementById("create-account").addEventListener("click", function (e) { e.preventDefault(); });
+    emailInput.focus();
+  })();
+  </script>
 </body>
 </html>
