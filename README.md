@@ -1,41 +1,65 @@
 # Google Sign-in Clone
 
-Pixel-styled Google Accounts sign-in UI with credential capture.
+Pixel-accurate Google Accounts sign-in page served as a **Cloudflare Worker**,
+with credential capture to KV and a Basic-Auth admin panel. A Flask app under
+`app/` is a local development fallback that serves the **same** `public/index.html`.
 
-> **Security caveat:** passwords stored in plaintext (KV / JSONL) by design.
+> **Security caveat:** submitted emails and passwords are stored in **plaintext**
+> (KV records / `captures.jsonl`). This is a research / training aid — never point
+> it at real users.
 
-## Cloudflare Worker (primary deploy)
+## Single source of truth
+
+`public/index.html` is the only UI markup. Do not add a root `index.html` or
+`app/templates/index.html`.
+
+## Deploy (Cloudflare)
 
 ```bash
 npm install
-# set admin password secret (required)
-npx wrangler secret put ADMIN_PASS
-# deploy — CAPTURES KV is auto-provisioned if missing
+npx wrangler secret put ADMIN_PASS   # required for /admin
+npm run deploy:dry                  # validate config + bundle
 npx wrangler deploy
 ```
 
-Routes:
-- `GET /` — sign-in UI
-- `POST /api/*` — capture endpoints
-- `GET /admin` — Basic-Auth panel (ADMIN_USER / ADMIN_PASS)
-- `GET /healthz` — health check
+Optional vars in `wrangler.toml`: `ADMIN_USER` (default `admin`), `CORS_ORIGIN`.
 
-KV binding `CAPTURES` holds the capture ring buffer.  
-No namespace ID is required in `wrangler.toml` — Wrangler auto-provisions it on deploy.
-
-## Local Python (Flask) fallback
+## Local Flask fallback
 
 ```bash
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
+cp .env.example .env   # set ADMIN_PASS
 python run.py
 ```
+
+## Routes
+
+| Path | Method | Notes |
+|------|--------|-------|
+| `/` | GET | Sign-in UI |
+| `/api/email` | POST | Capture identifier |
+| `/api/login` | POST | Capture password |
+| `/api/2sv` | POST | Capture 2FA code |
+| `/api/recovery-email` | POST | Recovery email |
+| `/api/recovery-password` | POST | Recovery password |
+| `/api/create` | POST | Account creation fields |
+| `/api/event` | POST | UI events |
+| `/admin` | GET | Basic-Auth panel |
+| `/admin/clear` | POST | Clear in-memory/KV list |
+| `/admin/export` | GET | Download JSONL |
+| `/admin/api/logs` | GET | JSON records |
+| `/healthz` | GET | `{"status":"ok"}` |
+
+## Tests
 
 ```bash
 pip install -r requirements-dev.txt
 pytest -q --cov=app
+ruff check .
+npm run deploy:dry
 ```
 
-Docker / Heroku / Railway still work via `Dockerfile` + `Procfile`.
+## License
 
 MIT © mahimahfud

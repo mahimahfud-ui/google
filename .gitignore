@@ -5,6 +5,8 @@ venv/
 .env
 *.log
 captures.jsonl
+admin_credentials.log
+.admin_pass
 .pytest_cache/
 .ruff_cache/
 htmlcov/
