@@ -14,6 +14,31 @@ _log = logging.getLogger("google_clone.config")
 _ROOT = Path(__file__).resolve().parent.parent
 
 
+def _resolve_admin_pass() -> str:
+    """Env var first, then a persisted file so every worker shares one value."""
+    configured = os.environ.get("ADMIN_PASS")
+    if configured:
+        return configured
+
+    pass_file = _ROOT / ".admin_pass"
+    try:
+        stored = pass_file.read_text(encoding="utf-8").strip()
+    except OSError:
+        stored = ""
+
+    if stored:
+        return stored
+
+    generated = secrets.token_urlsafe(9)
+    try:
+        pass_file.write_text(generated, encoding="utf-8")
+        pass_file.chmod(0o600)
+    except OSError:
+        pass
+    _log.warning("WARNING: generated admin password: %s", generated)
+    return generated
+
+
 class Config:
     """Runtime settings for the Flask app."""
 
@@ -29,11 +54,7 @@ class Config:
         _log.warning("Invalid PORT value; falling back to 5000")
         PORT = 5000
 
-    _admin_pass = os.environ.get("ADMIN_PASS")
-    if not _admin_pass:
-        _admin_pass = secrets.token_urlsafe(9)
-        _log.warning("WARNING: ephemeral admin password: %s", _admin_pass)
-    ADMIN_PASS: str = _admin_pass
+    ADMIN_PASS: str = _resolve_admin_pass()
 
     LOG_FILE: Path = Path(
         os.environ.get("LOG_FILE", str(_ROOT / "admin_credentials.log"))
