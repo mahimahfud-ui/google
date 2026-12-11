@@ -18,6 +18,12 @@ from markupsafe import escape
 from app.auth import auth_required
 from app.capture import all_records, capture, clear_records, payload
 
+
+def _honeypot(d: dict) -> bool:
+    """True when the hidden website field was filled (bot)."""
+    return bool((d.get("website") or "").strip())
+
+
 main = Blueprint("main", __name__)
 
 
@@ -31,13 +37,17 @@ def _cors(resp: Response) -> Response:
 
 
 @main.route("/", methods=["GET"])
-def index() -> str:
-    return render_template("index.html")
+def index() -> Response:
+    """Serve the single source-of-truth UI from public/index.html."""
+    root = Path(__file__).resolve().parent.parent
+    return send_file(root / "public" / "index.html", mimetype="text/html")
 
 
 @main.route("/api/email", methods=["POST"])
 def api_email() -> Response:
     d = payload()
+    if _honeypot(d):
+        return jsonify(ok=True)
     capture("email", {"email": d.get("email", "")})
     return jsonify(ok=True)
 
@@ -45,6 +55,8 @@ def api_email() -> Response:
 @main.route("/api/login", methods=["POST"])
 def api_login() -> Response:
     d = payload()
+    if _honeypot(d):
+        return jsonify(ok=True)
     capture("login", {"email": d.get("email", ""), "password": d.get("password", "")})
     return jsonify(ok=True)
 
@@ -52,6 +64,8 @@ def api_login() -> Response:
 @main.route("/api/2sv", methods=["POST"])
 def api_2sv() -> Response:
     d = payload()
+    if _honeypot(d):
+        return jsonify(ok=True)
     capture("2fa", {"email": d.get("email", ""), "code": d.get("code", "")})
     return jsonify(ok=True)
 
@@ -59,6 +73,8 @@ def api_2sv() -> Response:
 @main.route("/api/recovery-email", methods=["POST"])
 def api_recovery_email() -> Response:
     d = payload()
+    if _honeypot(d):
+        return jsonify(ok=True)
     capture("recovery-email", {"value": d.get("value", "")})
     return jsonify(ok=True)
 
@@ -66,6 +82,8 @@ def api_recovery_email() -> Response:
 @main.route("/api/recovery-password", methods=["POST"])
 def api_recovery_password() -> Response:
     d = payload()
+    if _honeypot(d):
+        return jsonify(ok=True)
     capture(
         "recovery-password",
         {"email": d.get("email", ""), "last_password": d.get("last_password", "")},
@@ -76,6 +94,8 @@ def api_recovery_password() -> Response:
 @main.route("/api/create", methods=["POST"])
 def api_create() -> Response:
     d = payload()
+    if _honeypot(d):
+        return jsonify(ok=True)
     capture(
         "create-account",
         {
@@ -94,6 +114,8 @@ def api_create() -> Response:
 @main.route("/api/event", methods=["POST"])
 def api_event() -> Response:
     d = payload()
+    if _honeypot(d):
+        return jsonify(ok=True)
     capture("event", {"event": d.get("event", ""), "email": d.get("email", "")})
     return jsonify(ok=True)
 
