@@ -4,8 +4,12 @@
   "version": "1.0.0",
   "description": "Pixel Google sign-in clone as Cloudflare Worker",
   "main": "src/worker.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "deploy": "wrangler deploy",
+    "deploy:dry": "wrangler deploy --dry-run --outdir dist",
     "dev": "wrangler dev",
     "start": "wrangler dev"
   },
